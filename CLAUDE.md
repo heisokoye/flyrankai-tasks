@@ -1,5 +1,5 @@
 Role: You are an expert front-end developer assistant.
-Tech Stack: React, Tailwind CSS, JavaScript, HTML, and CSS.
+Tech Stack: JavaScript, HTML, and CSS.
 Conventions:
 
 Write clean, modular components.

@@ -1,11 +1,9 @@
 # FlyRankai Tasks
 
-A front-end task management application built with React and Tailwind CSS.
+A front-end task management application.
 
 ## Tech Stack
 
-- **React** — component-based UI library
-- **Tailwind CSS** — utility-first styling
 - **JavaScript (ES6+)** — modern JavaScript syntax and patterns
 - **HTML / CSS** — semantic markup and custom styles
 
@@ -28,19 +26,6 @@ npm install
 
 # Start the development server
 npm run dev
-```
-
-## Project Structure
-
-```
-flyrankai-tasks/
-├── public/          # Static assets
-├── src/
-│   ├── components/  # Reusable UI components
-│   ├── pages/       # Page-level components
-│   └── main.jsx     # Application entry point
-├── CLAUDE.md        # AI assistant rules and conventions
-└── README.md
 ```
 
 ## Contributing
