@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings Form – Tests</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .test-results {
+      background: var(--clr-card);
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+    }
+    .test-results h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .test-item {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--clr-border);
+      font-size: 0.9375rem;
+    }
+    .test-item:last-child { border-bottom: none; }
+    .pass { color: #16a34a; }
+    .fail { color: var(--clr-error); font-weight: 600; }
+    #summary {
+      margin-top: 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- The real form (same markup as index.html) -->
+  <section class="settings-card" aria-labelledby="settings-heading">
+    <h1 id="settings-heading">User Settings</h1>
+    <form id="settings-form" novalidate>
+      <div class="form-group">
+        <label for="full-name">Full Name</label>
+        <input type="text" id="full-name" name="fullName" required minlength="2" autocomplete="name" placeholder="e.g. Jane Doe">
+        <span class="error-message" id="full-name-error" role="alert"></span>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" placeholder="e.g. jane@example.com">
+        <span class="error-message" id="email-error" role="alert"></span>
+      </div>
+      <div class="form-group form-group--checkbox">
+        <input type="checkbox" id="email-notifications" name="emailNotifications">
+        <label for="email-notifications">Email Notifications</label>
+      </div>
+      <button type="submit" id="submit-btn">Save Settings</button>
+    </form>
+  </section>
+
+  <!-- Test output -->
+  <div class="test-results" id="test-results">
+    <h2>Test Results</h2>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const results = [];
+      const container = document.getElementById('test-results');
+      const nameInput = document.getElementById('full-name');
+      const emailInput = document.getElementById('email');
+      const { validateForm, resetErrors } = window.__settingsForm;
+
+      function assert(label, condition) {
+        results.push({ label, passed: !!condition });
+      }
+
+      /* ── Test 1: Empty fields produce errors ─────── */
+      resetErrors();
+      nameInput.value = '';
+      emailInput.value = '';
+      let res = validateForm();
+
+      assert(
+        'Empty name shows error message',
+        document.getElementById('full-name-error').textContent.length > 0
+      );
+      assert(
+        'Empty email shows error message',
+        document.getElementById('email-error').textContent.length > 0
+      );
+      assert(
+        'validateForm returns valid=false for empty fields',
+        res.valid === false
+      );
+      assert(
+        'Name input has .invalid class when empty',
+        nameInput.classList.contains('invalid')
+      );
+      assert(
+        'Name input has aria-describedby when invalid',
+        nameInput.getAttribute('aria-describedby') === 'full-name-error'
+      );
+
+      /* ── Test 2: Name too short ──────────────────── */
+      resetErrors();
+      nameInput.value = 'A';
+      emailInput.value = 'valid@example.com';
+      res = validateForm();
+
+      assert(
+        'Single-char name triggers min-length error',
+        document.getElementById('full-name-error').textContent.includes('at least 2')
+      );
+      assert(
+        'validateForm returns valid=false for short name',
+        res.valid === false
+      );
+
+      /* ── Test 3: Invalid email format ────────────── */
+      resetErrors();
+      nameInput.value = 'Jane Doe';
+      emailInput.value = 'not-an-email';
+      res = validateForm();
+
+      assert(
+        'Bad email triggers format error',
+        document.getElementById('email-error').textContent.includes('valid email')
+      );
+      assert(
+        'Email input has .invalid class',
+        emailInput.classList.contains('invalid')
+      );
+
+      /* ── Test 4: Valid inputs pass ───────────────── */
+      resetErrors();
+      nameInput.value = 'Jane Doe';
+      emailInput.value = 'jane@example.com';
+      res = validateForm();
+
+      assert(
+        'Valid inputs → valid=true',
+        res.valid === true
+      );
+      assert(
+        'No error message on name when valid',
+        document.getElementById('full-name-error').textContent === ''
+      );
+      assert(
+        'No error message on email when valid',
+        document.getElementById('email-error').textContent === ''
+      );
+
+      /* ── Test 5: resetErrors clears state ────────── */
+      // First make errors appear
+      nameInput.value = '';
+      emailInput.value = '';
+      validateForm();
+      // Then reset
+      resetErrors();
+
+      assert(
+        'resetErrors clears name error text',
+        document.getElementById('full-name-error').textContent === ''
+      );
+      assert(
+        'resetErrors removes .invalid from name',
+        !nameInput.classList.contains('invalid')
+      );
+
+      /* ── Render results ──────────────────────────── */
+      let passCount = 0;
+      results.forEach(function (r) {
+        const div = document.createElement('div');
+        div.className = 'test-item';
+        const status = r.passed ? '✓' : '✗';
+        const cls = r.passed ? 'pass' : 'fail';
+        div.innerHTML = '<span class="' + cls + '">' + status + '</span> ' + r.label;
+        container.appendChild(div);
+        if (r.passed) passCount++;
+      });
+
+      const summary = document.createElement('p');
+      summary.id = 'summary';
+      const allPassed = passCount === results.length;
+      summary.className = allPassed ? 'pass' : 'fail';
+      summary.textContent = passCount + '/' + results.length + ' tests passed' +
+        (allPassed ? ' ✓' : ' — see failures above');
+      container.appendChild(summary);
+    })();
+  </script>
+</body>
+</html>
